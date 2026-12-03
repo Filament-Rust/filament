@@ -1,0 +1,8 @@
+[package]
+name = "filament-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "AI agent tools for Filament Rust. Unofficial community port."
+repository.workspace = true

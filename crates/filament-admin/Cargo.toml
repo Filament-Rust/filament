@@ -1,0 +1,20 @@
+[package]
+name = "filament-admin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Admin panel for Laravel Rust. Unofficial community port of Filament."
+repository.workspace = true
+
+[dependencies]
+filament-actions = { workspace = true }
+filament-forms = { workspace = true }
+filament-infolists = { workspace = true }
+filament-macros = { workspace = true }
+filament-notifications = { workspace = true }
+filament-panels = { workspace = true }
+filament-schemas = { workspace = true }
+filament-support = { workspace = true }
+filament-tables = { workspace = true }
+filament-widgets = { workspace = true }

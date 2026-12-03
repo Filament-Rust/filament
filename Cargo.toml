@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/filament-support",
+    "crates/filament-macros",
+    "crates/filament-schemas",
+    "crates/filament-forms",
+    "crates/filament-tables",
+    "crates/filament-infolists",
+    "crates/filament-actions",
+    "crates/filament-notifications",
+    "crates/filament-widgets",
+    "crates/filament-panels",
+    "crates/filament-testing",
+    "crates/filament-mcp",
+    "crates/filament-admin",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.99"
+authors = ["Filament Rust <https://github.com/Filament-Rust>"]
+repository = "https://github.com/Filament-Rust/filament"
+
+[workspace.dependencies]
+filament-support = { path = "crates/filament-support", version = "0.1" }
+filament-macros = { path = "crates/filament-macros", version = "0.1" }
+filament-schemas = { path = "crates/filament-schemas", version = "0.1" }
+filament-forms = { path = "crates/filament-forms", version = "0.1" }
+filament-tables = { path = "crates/filament-tables", version = "0.1" }
+filament-infolists = { path = "crates/filament-infolists", version = "0.1" }
+filament-actions = { path = "crates/filament-actions", version = "0.1" }
+filament-notifications = { path = "crates/filament-notifications", version = "0.1" }
+filament-widgets = { path = "crates/filament-widgets", version = "0.1" }
+filament-panels = { path = "crates/filament-panels", version = "0.1" }
+filament-testing = { path = "crates/filament-testing", version = "0.1" }
+filament-mcp = { path = "crates/filament-mcp", version = "0.1" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

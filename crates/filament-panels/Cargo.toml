@@ -1,0 +1,14 @@
+[package]
+name = "filament-panels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Admin panels for Filament Rust. Unofficial community port."
+repository.workspace = true
+
+[dependencies]
+filament-actions = { workspace = true }
+filament-schemas = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
