@@ -57,6 +57,131 @@ impl TableQuery {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TableTab {
+    pub name: String,
+    pub label: String,
+    pub active: bool,
+}
+
+impl TableTab {
+    pub fn make(name: impl Into<String>, label: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            label: label.into(),
+            active: false,
+        }
+    }
+
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
+        self
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum FilterKind {
+    Number,
+    Ternary,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TableFilter {
+    pub name: String,
+    pub label: String,
+    pub kind: FilterKind,
+    pub active: bool,
+    pub value: Option<String>,
+}
+
+impl TableFilter {
+    pub fn number(name: impl Into<String>, label: impl Into<String>) -> Self {
+        Self::bare(name, label, FilterKind::Number)
+    }
+
+    pub fn ternary(name: impl Into<String>, label: impl Into<String>) -> Self {
+        Self::bare(name, label, FilterKind::Ternary)
+    }
+
+    fn bare(name: impl Into<String>, label: impl Into<String>, kind: FilterKind) -> Self {
+        Self {
+            name: name.into(),
+            label: label.into(),
+            kind,
+            active: false,
+            value: None,
+        }
+    }
+
+    pub fn value(mut self, value: impl Into<String>) -> Self {
+        self.value = Some(value.into());
+        self.active = true;
+        self
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct TableAction {
+    pub name: String,
+    pub label: String,
+    pub method: String,
+    pub url: String,
+    pub requires_confirmation: bool,
+}
+
+impl TableAction {
+    pub fn make(
+        name: impl Into<String>,
+        label: impl Into<String>,
+        method: impl Into<String>,
+        url: impl Into<String>,
+    ) -> Self {
+        Self {
+            name: name.into(),
+            label: label.into(),
+            method: method.into(),
+            url: url.into(),
+            requires_confirmation: false,
+        }
+    }
+
+    pub fn requires_confirmation(mut self) -> Self {
+        self.requires_confirmation = true;
+        self
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PageWindow {
+    pub last_page: u64,
+    pub from: Option<u64>,
+    pub to: Option<u64>,
+}
+
+pub fn page_window(total: u64, page: u64, per_page: u64, count: u64) -> PageWindow {
+    let last_page = if per_page == 0 {
+        1
+    } else {
+        total.div_ceil(per_page).max(1)
+    };
+    if count == 0 {
+        return PageWindow {
+            last_page,
+            from: None,
+            to: None,
+        };
+    }
+    let from = page.saturating_sub(1) * per_page + 1;
+    PageWindow {
+        last_page,
+        from: Some(from),
+        to: Some(from + count - 1),
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExportColumn {
     pub name: String,
@@ -202,6 +327,25 @@ mod tests {
     fn a_column_can_be_searched_and_sorted() {
         let column = TextColumn::make("title").searchable().sortable();
         assert!(column.searchable && column.sortable);
+        let tab = TableTab::make("mine", "Mine").active(true);
+        assert!(tab.active);
+        assert_eq!(tab.name, "mine");
+        let votes = TableFilter::number("votesMin", "Minimum votes").value("3");
+        assert_eq!(votes.kind, FilterKind::Number);
+        assert!(votes.active);
+        assert_eq!(votes.value.as_deref(), Some("3"));
+        let comments = TableFilter::ternary("hasComments", "Has comments");
+        assert_eq!(comments.kind, FilterKind::Ternary);
+        assert!(!comments.active);
+        assert_eq!(comments.value, None);
+        let action = TableAction::make("delete", "Delete", "POST", "/admin/notes/bulk")
+            .requires_confirmation();
+        assert!(action.requires_confirmation);
+        let window = page_window(16, 2, 15, 1);
+        assert_eq!(window.last_page, 2);
+        assert_eq!(window.from, Some(16));
+        assert_eq!(window.to, Some(16));
+        assert_eq!(page_window(0, 1, 15, 0).from, None);
         let csv = export_csv(
             &[ExportColumn {
                 name: "title".into(),

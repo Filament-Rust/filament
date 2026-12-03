@@ -14,15 +14,19 @@ pub mod prelude {
     pub use filament_macros::FilamentModel;
     pub use filament_notifications::{Level, Notification};
     pub use filament_panels::{
-        ActionRequest, LiveRequest, LiveResponse, Page, Panel, RelationManager, RenderHook,
-        Resource, Shell, Tenant, act_request, global_search, live, mfa_accepts, tenant_path,
+        ActionRequest, LiveRequest, LiveResponse, NavigationItem, Page, Panel, RelationManager,
+        RenderHook, Resource, Shell, Tenant, act_request, global_search, live, mfa_accepts,
+        tenant_path,
     };
     pub use filament_schemas::{Node, Schema};
     pub use filament_support::{
         Color, FilamentModel as FilamentRecord, HasColor, HasIcon, HasLabel, Heroicon,
     };
-    pub use filament_tables::{ExportColumn, TableQuery, TextColumn, export_csv, parse_csv};
-    pub use filament_widgets::Stat;
+    pub use filament_tables::{
+        ExportColumn, FilterKind, TableAction, TableFilter, TableQuery, TableTab, TextColumn,
+        export_csv, page_window, parse_csv,
+    };
+    pub use filament_widgets::{Chart, ChartPoint, Stat};
 }
 
 pub use prelude::*;

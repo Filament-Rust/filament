@@ -21,6 +21,35 @@ impl Stat {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ChartKind {
+    Bar,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ChartPoint {
+    pub label: String,
+    pub value: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Chart {
+    pub label: String,
+    pub kind: ChartKind,
+    pub points: Vec<ChartPoint>,
+}
+
+impl Chart {
+    pub fn bar(label: impl Into<String>, points: Vec<ChartPoint>) -> Self {
+        Self {
+            label: label.into(),
+            kind: ChartKind::Bar,
+            points,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -28,5 +57,18 @@ mod tests {
     fn a_stat_has_a_label_and_a_value() {
         let stat = Stat::make("Users", "12");
         assert_eq!(stat.value, "12");
+    }
+
+    #[test]
+    fn a_bar_chart_keeps_its_points() {
+        let chart = Chart::bar(
+            "Notes by owner",
+            vec![ChartPoint {
+                label: "Taylor".into(),
+                value: 2,
+            }],
+        );
+        assert_eq!(chart.kind, ChartKind::Bar);
+        assert_eq!(chart.points[0].value, 2);
     }
 }

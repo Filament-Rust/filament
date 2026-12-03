@@ -118,12 +118,20 @@ pub fn act_request(request: &ActionRequest) -> ActionResult {
     act(&action, request.confirmed)
 }
 
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct NavigationItem {
+    pub name: String,
+    pub label: String,
+    pub url: String,
+    pub icon: String,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Shell {
     pub id: String,
     pub brand: String,
-    pub navigation: Vec<String>,
+    pub navigation: Vec<NavigationItem>,
     pub dark_mode: bool,
 }
 
@@ -132,7 +140,20 @@ impl Panel {
         Shell {
             id: self.id.clone(),
             brand: self.brand.clone(),
-            navigation: vec!["dashboard".into(), "notes".into()],
+            navigation: vec![
+                NavigationItem {
+                    name: "dashboard".into(),
+                    label: "Dashboard".into(),
+                    url: "/admin/dashboard".into(),
+                    icon: "chart-bar".into(),
+                },
+                NavigationItem {
+                    name: "notes".into(),
+                    label: "Notes".into(),
+                    url: "/admin/notes".into(),
+                    icon: "document-text".into(),
+                },
+            ],
             dark_mode: true,
         }
     }
@@ -204,7 +225,10 @@ mod tests {
         let shell = Panel::make("admin").brand("Filament Rust").shell();
         assert_eq!(shell.id, "admin");
         assert!(shell.dark_mode);
-        assert_eq!(shell.navigation, ["dashboard", "notes"]);
+        assert_eq!(shell.navigation[0].name, "dashboard");
+        assert_eq!(shell.navigation[0].url, "/admin/dashboard");
+        assert_eq!(shell.navigation[1].name, "notes");
+        assert_eq!(shell.navigation[1].url, "/admin/notes");
     }
 
     #[test]

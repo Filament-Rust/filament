@@ -7,6 +7,7 @@ pub struct TextInput {
     required: bool,
     max_length: Option<u32>,
     live: bool,
+    numeric: bool,
 }
 impl TextInput {
     pub fn make(name: impl Into<String>) -> Self {
@@ -15,6 +16,7 @@ impl TextInput {
             required: false,
             max_length: None,
             live: false,
+            numeric: false,
         }
     }
     pub fn required(mut self) -> Self {
@@ -29,12 +31,20 @@ impl TextInput {
         self.live = true;
         self
     }
+    pub fn numeric(mut self) -> Self {
+        self.numeric = true;
+        self
+    }
     pub fn node(self) -> Node {
         Node::Field {
             key: self.name.clone(),
             component: "text-input".into(),
             props: json!({
-                "name": self.name, "required": self.required, "maxLength": self.max_length, "live": self.live,
+                "name": self.name,
+                "required": self.required,
+                "maxLength": self.max_length,
+                "live": self.live,
+                "numeric": self.numeric,
             }),
         }
     }
