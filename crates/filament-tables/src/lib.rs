@@ -62,16 +62,105 @@ pub struct ExportColumn {
     pub name: String,
 }
 
+fn csv_cell(value: &str) -> String {
+    let guarded = if value.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+        format!("'{value}")
+    } else {
+        value.to_owned()
+    };
+    if guarded.contains(['"', ',', '\n', '\r']) {
+        format!("\"{}\"", guarded.replace('"', "\"\""))
+    } else {
+        guarded
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CsvError {
+    Empty,
+    UnbalancedQuote,
+}
+
+/// Reads the CSV that [`export_csv`] writes.
+///
+/// A leading `'` is removed when the next character is one that [`export_csv`] prefixes, so a
+/// spreadsheet-safe `=1+1` comes back as `=1+1`.
+pub fn parse_csv(input: &str) -> Result<Vec<Vec<String>>, CsvError> {
+    let text = input.strip_prefix('\u{feff}').unwrap_or(input);
+    if text.trim().is_empty() {
+        return Err(CsvError::Empty);
+    }
+    let mut rows = Vec::new();
+    let mut row = Vec::new();
+    let mut field = String::new();
+    let mut quoted = false;
+    let mut chars = text.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if quoted {
+            if ch == '"' {
+                if chars.peek() == Some(&'"') {
+                    chars.next();
+                    field.push('"');
+                } else {
+                    quoted = false;
+                }
+            } else {
+                field.push(ch);
+            }
+        } else if ch == '"' && field.is_empty() {
+            quoted = true;
+        } else if ch == ',' {
+            row.push(csv_value(std::mem::take(&mut field)));
+        } else if ch == '\n' || ch == '\r' {
+            if ch == '\r' && chars.peek() == Some(&'\n') {
+                chars.next();
+            }
+            row.push(csv_value(std::mem::take(&mut field)));
+            if !(row.len() == 1 && row[0].is_empty()) {
+                rows.push(std::mem::take(&mut row));
+            } else {
+                row.clear();
+            }
+        } else {
+            field.push(ch);
+        }
+    }
+    if quoted {
+        return Err(CsvError::UnbalancedQuote);
+    }
+    if !field.is_empty() || !row.is_empty() {
+        row.push(csv_value(field));
+        rows.push(row);
+    }
+    Ok(rows)
+}
+
+fn csv_value(value: String) -> String {
+    let Some(rest) = value.strip_prefix('\'') else {
+        return value;
+    };
+    if rest.starts_with(['=', '+', '-', '@', '\t', '\r']) {
+        rest.to_owned()
+    } else {
+        value
+    }
+}
+
 pub fn export_csv(columns: &[ExportColumn], rows: &[Vec<String>]) -> String {
     let mut lines = vec![
         columns
             .iter()
-            .map(|column| column.name.as_str())
+            .map(|column| csv_cell(&column.name))
             .collect::<Vec<_>>()
             .join(","),
     ];
     for row in rows {
-        lines.push(row.join(","));
+        lines.push(
+            row.iter()
+                .map(|cell| csv_cell(cell))
+                .collect::<Vec<_>>()
+                .join(","),
+        );
     }
     lines.join("\n")
 }
@@ -120,6 +209,28 @@ mod tests {
             &[vec!["Hello".into()]],
         );
         assert_eq!(csv, "title\nHello");
+        let quoted = export_csv(
+            &[ExportColumn {
+                name: "title".into(),
+            }],
+            &[
+                vec!["Hello, Rust".into()],
+                vec!["say \"hi\"".into()],
+                vec!["=1+1".into()],
+            ],
+        );
+        assert_eq!(quoted, "title\n\"Hello, Rust\"\n\"say \"\"hi\"\"\"\n'=1+1");
+        assert_eq!(
+            parse_csv(&quoted).unwrap(),
+            vec![
+                vec!["title".to_string()],
+                vec!["Hello, Rust".to_string()],
+                vec!["say \"hi\"".to_string()],
+                vec!["=1+1".to_string()],
+            ]
+        );
+        assert_eq!(parse_csv("").unwrap_err(), CsvError::Empty);
+        assert_eq!(parse_csv("\"open").unwrap_err(), CsvError::UnbalancedQuote);
         let groups = group_rows(&[("open", "A"), ("open", "B"), ("done", "C")]);
         assert_eq!(groups["open"], ["A", "B"]);
         let rule = QueryRule {

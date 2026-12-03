@@ -21,7 +21,7 @@ pub mod prelude {
     pub use filament_support::{
         Color, FilamentModel as FilamentRecord, HasColor, HasIcon, HasLabel, Heroicon,
     };
-    pub use filament_tables::{TableQuery, TextColumn};
+    pub use filament_tables::{ExportColumn, TableQuery, TextColumn, export_csv, parse_csv};
     pub use filament_widgets::Stat;
 }
 
