@@ -191,5 +191,13 @@ mod tests {
             }
         );
         assert!(validate_text("too-long", false, Some(3)).is_some());
+        assert_eq!(
+            Toggle::make("pinned").node(),
+            Node::Field {
+                key: "pinned".into(),
+                component: "toggle".into(),
+                props: json!({ "name": "pinned" }),
+            }
+        );
     }
 }

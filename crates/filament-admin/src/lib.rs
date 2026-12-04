@@ -23,8 +23,12 @@ pub mod prelude {
         Color, FilamentModel as FilamentRecord, HasColor, HasIcon, HasLabel, Heroicon,
     };
     pub use filament_tables::{
-        ExportColumn, FilterKind, TableAction, TableFilter, TableQuery, TableTab, TextColumn,
-        export_csv, page_window, parse_csv,
+        AppliedSort, Breadcrumb, ExportColumn, FilterKind, FilterOption, TableAction, TableFilter, TableGrouping,
+        TableEmpty, TableLinks, TableQuery,
+        TableSummary, TableTab,
+        PageLink, QueryRule, TextColumn, export_csv, page_links, page_numbers, page_window, parse_csv, parse_rules,
+        selected_ids,
+        sort_descending, visible_columns,
     };
     pub use filament_widgets::{Chart, ChartPoint, Stat};
 }
